@@ -192,15 +192,6 @@ return {
 			bashls = { capabilities = capabilities },
 			jedi_language_server = {
 				capabilities = capabilities,
-				-- Start jls through a wrapper that patches a jedi bug: decorator
-				-- inference corrupts the parse tree under Python <= 3.8 grammars,
-				-- making later references/documentHighlight requests fail with
-				-- "ValueError: PythonNode(trailer, ...) is not in list".
-				-- See scripts/jedi_language_server_patched.py for details.
-				cmd = {
-					vim.fn.stdpath("data") .. "/mason/packages/jedi-language-server/venv/bin/python",
-					vim.fn.stdpath("config") .. "/scripts/jedi_language_server_patched.py",
-				},
 				-- Point jedi at the project's mise-managed Python so it resolves
 				-- the right interpreter + installed dependencies. mise switches
 				-- versions via a shell hook (it doesn't apply inside a long-running
