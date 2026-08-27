@@ -36,3 +36,34 @@ vim.keymap.set("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper win
 -- vim.keymap.set("n", "<C-S-l>", "<C-w>L", { desc = "Move window to the right" })
 -- vim.keymap.set("n", "<C-S-j>", "<C-w>J", { desc = "Move window to the lower" })
 -- vim.keymap.set("n", "<C-S-k>", "<C-w>K", { desc = "Move window to the upper" })
+
+-- Delete without updating default register
+vim.keymap.set("n", "<leader>d", '"_d', { remap = true, desc = "Delete to black hole register" })
+vim.keymap.set("n", "<leader>D", '"_D', { remap = true, desc = "Delete line to black hole register" })
+
+-- Change without updating default register
+vim.keymap.set("n", "<leader>c", '"_c', { remap = true, desc = "Change to black hole register" })
+vim.keymap.set("n", "<leader>C", '"_C', { remap = true, desc = "Change line to black hole register" })
+
+-- Replace @ with default register
+local function replace_with_register(type)
+  local keys
+  if type == "line" then
+    keys = "`[V`]P"
+  elseif type == "block" or type == "\22" then
+    keys = vim.keycode("`[<C-v>`]P")
+  else
+    keys = "`[v`]P"
+  end
+
+  vim.cmd("normal! " .. keys)
+end
+
+_G.replace_with_register = replace_with_register
+
+vim.keymap.set("n", "<leader>r", function()
+  vim.go.operatorfunc = "v:lua.replace_with_register"
+  return "g@"
+end, { expr = true, desc = "Replace motion with default register" })
+
+vim.keymap.set("x", "<leader>r", "P", { desc = "Replace selection with default register" })
