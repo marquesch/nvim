@@ -42,7 +42,9 @@ return {
 				local fzflua = require("fzf-lua")
 
 				-- Find references for the word under your cursor.
-				map("gR", fzflua.lsp_references, "[G]oto [R]eferences")
+				map("gR", function()
+                    fzflua.lsp_references({ ignore_current_line = true, jump1 = true})
+                end, "[G]oto [R]eferences")
 
 				-- Jump to the implementation of the word under your cursor.
 				--  Useful when your language has ways of declaring types without an actual implementation.
@@ -50,7 +52,9 @@ return {
 				-- Jump to the definition of the word under your cursor.
 				--  This is where a variable was first declared, or where a function is defined, etc.
 				--  To jump back, press <C-t>.
-				map("gd", fzflua.lsp_definitions, "[G]oto [D]efinition")
+                map("gd", function()
+                    fzflua.lsp_definitions({ ignore_current_line = true })
+                end, "[G]oto [D]efinition")
 
 				-- WARN: This is not Goto Definition, this is Goto Declaration.
 				--  For example, in C this would take you to the header.
@@ -251,6 +255,12 @@ return {
 					end
 				end,
 			},
+            pytest_language_server = {
+                cmd = { "pytest-language-server" },
+                filetypes = { "python" },
+                root_markers = { "pyproject.toml", "pytest.ini", "setup.py", "setup.cfg", ".git" },
+                capabilities = capabilities,
+            },
 			elixirls = { capabilities = capabilities },
 			ts_ls = { capabilities = capabilities },
 			-- NOTE: prettier/stylua are formatters, not language servers. They are
@@ -308,6 +318,7 @@ return {
 		for server_name, server in pairs(servers) do
 			server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
 			vim.lsp.config(server_name, server)
+            vim.lsp.enable(server_name)
 		end
 
 		require("mason-lspconfig").setup({
