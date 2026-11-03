@@ -43,8 +43,8 @@ return {
 
 				-- Find references for the word under your cursor.
 				map("gR", function()
-                    fzflua.lsp_references({ ignore_current_line = true, jump1 = true})
-                end, "[G]oto [R]eferences")
+					fzflua.lsp_references({ ignore_current_line = true, jump1 = true })
+				end, "[G]oto [R]eferences")
 
 				-- Jump to the implementation of the word under your cursor.
 				--  Useful when your language has ways of declaring types without an actual implementation.
@@ -52,9 +52,9 @@ return {
 				-- Jump to the definition of the word under your cursor.
 				--  This is where a variable was first declared, or where a function is defined, etc.
 				--  To jump back, press <C-t>.
-                map("gd", function()
-                    fzflua.lsp_definitions({ ignore_current_line = true })
-                end, "[G]oto [D]efinition")
+				map("gd", function()
+					fzflua.lsp_definitions({ ignore_current_line = true })
+				end, "[G]oto [D]efinition")
 
 				-- WARN: This is not Goto Definition, this is Goto Declaration.
 				--  For example, in C this would take you to the header.
@@ -194,101 +194,26 @@ return {
 				},
 			},
 			bashls = { capabilities = capabilities },
-			jedi_language_server = {
+			basedpyright = {
 				capabilities = capabilities,
-				-- Point jedi at the project's mise-managed Python so it resolves
-				-- the right interpreter + installed dependencies. mise switches
-				-- versions via a shell hook (it doesn't apply inside a long-running
-				-- nvim), so we resolve the interpreter ourselves from the project root.
-				-- NOTE: mutate `params.initializationOptions` directly, not
-				-- `config.init_options`. By the time before_init runs, Neovim has
-				-- already built the initialize params from config.init_options, so
-				-- reassigning config.init_options here would be silently dropped.
-				before_init = function(params, config)
-					local root = config.root_dir
-					if not root then
-						return
-					end
-
-					-- Resolve the Python interpreter to hand to jedi, in priority order:
-					--   1. a project-local virtualenv (.venv / venv)
-					--   2. the mise-managed interpreter for this directory
-					--   3. a plain `python3`/`python` on PATH
-					local function resolve_python()
-						for _, name in ipairs({ ".venv", "venv" }) do
-							local p = root .. "/" .. name .. "/bin/python"
-							if vim.fn.executable(p) == 1 then
-								return p
-							end
-						end
-
-						local mise = vim.fn.exepath("mise")
-						if mise == "" and vim.fn.executable(vim.fn.expand("~/.local/bin/mise")) == 1 then
-							mise = vim.fn.expand("~/.local/bin/mise")
-						end
-						if mise ~= "" then
-							local out = vim
-								.system({ mise, "which", "python" }, {
-									cwd = root,
-									text = true,
-									env = { MISE_PYTHON_GITHUB_ATTESTATIONS = "false" },
-								})
-								:wait()
-							local python = vim.trim(out.stdout or "")
-							if out.code == 0 and python ~= "" then
-								return python
-							end
-						end
-
-						local sys = vim.fn.exepath("python3")
-						if sys == "" then
-							sys = vim.fn.exepath("python")
-						end
-						return sys ~= "" and sys or nil
-					end
-
-					local python = resolve_python()
-					if python then
-						params.initializationOptions = params.initializationOptions or {}
-						params.initializationOptions.workspace = params.initializationOptions.workspace or {}
-						params.initializationOptions.workspace.environmentPath = python
-					end
-				end,
-			},
-            pytest_language_server = {
-                cmd = { "pytest-language-server" },
-                filetypes = { "python" },
-                root_markers = { "pyproject.toml", "pytest.ini", "setup.py", "setup.cfg", ".git" },
-                capabilities = capabilities,
-            },
-			elixirls = { capabilities = capabilities },
-			ts_ls = { capabilities = capabilities },
-			-- NOTE: prettier/stylua are formatters, not language servers. They are
-			-- installed via mason-tool-installer below and run through conform.nvim.
-			-- rust_analyzer = {},
-			-- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
-			--
-			-- Some languages (like typescript) have entire language plugins that can be useful:
-			--    https://github.com/pmizio/typescript-tools.nvim
-			--
-			-- But for many setups, the LSP (`ts_ls`) will work just fine
-			-- ts_ls = {},
-			--
-
-			lua_ls = {
-				-- cmd = { ... },
-				-- filetypes = { ... },
-				-- capabilities = {},
 				settings = {
-					Lua = {
-						completion = {
-							callSnippet = "Replace",
+					basedpyright = {
+						analysis = {
+							diagnosticMode = "openFilesOnly",
+							typeCheckingMode = "off",
 						},
-						-- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
-						-- diagnostics = { disable = { 'missing-fields' } },
 					},
 				},
 			},
+			pytest_language_server = {
+				cmd = { "pytest-language-server" },
+				filetypes = { "python" },
+				root_markers = { "pyproject.toml", "pytest.ini", "setup.py", "setup.cfg", ".git" },
+				capabilities = capabilities,
+			},
+			elixirls = { capabilities = capabilities },
+			ts_ls = { capabilities = capabilities },
+			lua_ls = { capabilities = capabilities },
 		}
 
 		-- Ensure the servers and tools above are installed
@@ -308,6 +233,7 @@ return {
 		vim.list_extend(ensure_installed, {
 			"stylua", -- Used to format Lua code
 			"prettier", -- Formatter run via conform.nvim (not an LSP)
+			"mypy",
 		})
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
@@ -318,7 +244,7 @@ return {
 		for server_name, server in pairs(servers) do
 			server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
 			vim.lsp.config(server_name, server)
-            vim.lsp.enable(server_name)
+			vim.lsp.enable(server_name)
 		end
 
 		require("mason-lspconfig").setup({
