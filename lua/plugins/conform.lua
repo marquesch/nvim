@@ -18,7 +18,8 @@ return { -- Autoformat
 			lua = { "stylua" },
 			python = { "ruff", "ruff_organize_imports", "ruff_format" },
 			-- python = { "black" },
-			go = { "gopls" },
+			go = { "gofmt", "goimports" },
+            json = { "prettier" },
 			-- Conform can also run multiple formatters sequentially
 			-- python = { "isort", "black" },
 			--

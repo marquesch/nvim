@@ -214,6 +214,7 @@ return {
 			elixirls = { capabilities = capabilities },
 			ts_ls = { capabilities = capabilities },
 			lua_ls = { capabilities = capabilities },
+			prettier = { capabilities = capabilities },
 		}
 
 		-- Ensure the servers and tools above are installed
