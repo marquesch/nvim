@@ -59,6 +59,8 @@ return { -- Highlight, edit, and navigate code
 					end
 					if not indent_disable[lang] then
 						vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+						-- Typing ':' shouldn't re-run indentexpr (it dedents the line).
+						vim.bo[buf].indentkeys = (vim.bo[buf].indentkeys:gsub("^:,", ""):gsub(",:", ""))
 					end
 				end
 

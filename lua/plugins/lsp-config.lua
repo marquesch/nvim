@@ -215,6 +215,7 @@ return {
 			ts_ls = { capabilities = capabilities },
 			lua_ls = { capabilities = capabilities },
 			prettier = { capabilities = capabilities },
+			gdtoolkit = { capabilities = capabilities },
 		}
 
 		-- Ensure the servers and tools above are installed

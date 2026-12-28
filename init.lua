@@ -8,4 +8,5 @@ require("mappings")
 require("config.lazy")
 require("autocommands")
 
-vim.cmd("colorscheme kanagawa-dragon")
+-- require("noctalia").load()
+require("kanagawa").load()

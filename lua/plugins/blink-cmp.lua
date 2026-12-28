@@ -27,7 +27,12 @@ return { -- Autocompletion
 				--   end,
 				-- },
 			},
-			opts = {},
+			opts = {
+				-- End snippet sessions once you leave their region, so <Tab> doesn't
+				-- jump back to stale tabstops (e.g. function parens).
+				region_check_events = "CursorMoved,InsertEnter",
+				delete_check_events = "TextChanged,InsertLeave",
+			},
 		},
 		"folke/lazydev.nvim",
 	},
