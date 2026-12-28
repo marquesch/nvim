@@ -20,6 +20,7 @@ return { -- Autoformat
 			-- python = { "black" },
 			go = { "gofmt", "goimports" },
             json = { "prettier" },
+            elixir = { "elixirls" },
 			-- Conform can also run multiple formatters sequentially
 			-- python = { "isort", "black" },
 			--
